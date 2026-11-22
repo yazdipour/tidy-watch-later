@@ -2,6 +2,7 @@
 
 [![test](https://github.com/yazdipour/tidy-watch-later/actions/workflows/test.yml/badge.svg)](https://github.com/yazdipour/tidy-watch-later/actions/workflows/test.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-install-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/hpnfndhagckeefggihlgpeagdbicnfph)
 
 <p align="center">
   <img src="screenshots/01-home.png" alt="Tidy Watch Later on a YouTube Watch Later page: the popup's Home tab, with tag chips on each video" width="900">
@@ -26,7 +27,9 @@ Every long-running tool has a **Limit** (default 10) and a **Stop** button, show
 
 ## Install
 
-There is no store listing yet, so load it unpacked:
+**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/hpnfndhagckeefggihlgpeagdbicnfph)**, then open your [Watch Later playlist](https://www.youtube.com/playlist?list=WL) and click the extension icon.
+
+Or load it unpacked from source:
 
 1. Clone or download this repository.
 2. Open `chrome://extensions` and turn on **Developer mode**.
