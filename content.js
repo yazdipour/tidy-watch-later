@@ -159,14 +159,15 @@ const onWL = () => location.pathname === "/playlist" && /[?&]list=WL\b/.test(loc
         if (!onWL()) return setRun({ state: "error", error: "You left the Watch Later page." });
         const { vidTags: cur = {} } = await store.get("vidTags");
         const room = tagLimit > 0 ? Math.min(unit, tagLimit - attempted.size) : unit;
-        const todo = [...document.querySelectorAll(ITEMS)].map(info)
-          .filter((v) => v.id && v.title && (tagRegen || !(v.id in cur)) && !attempted.has(v.id)).slice(0, room);
+        const videos = [...document.querySelectorAll(ITEMS)].map(info).filter((v) => v.id && v.title);
+        const { todo, reachedTagged } = Tagging.nextToTag({ videos, tagged: cur, attempted, regen: tagRegen, room });
         if (todo.length) {
           idle = 0; todo.forEach((v) => attempted.add(v.id)); report();
           const r = await chrome.runtime.sendMessage({ type: "classify", items: todo, tags });
           if (r?.error) return setRun({ state: "error", error: r.error, tagged });
           tagged += r.n; failed += r.failed || 0; warn = r.warn || warn; report(); continue;
         }
+        if (reachedTagged) break;
         const before = count();
         window.scrollTo(0, document.documentElement.scrollHeight);
         await sleep(1200);

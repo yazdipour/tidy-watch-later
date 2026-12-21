@@ -26,6 +26,7 @@
       ],
       "js": [
         "sync.js",
+        "tagging.js",
         "content.js"
       ],
       "css": [
