@@ -1,4 +1,5 @@
 <!doctype html>
+<html data-theme="dark">
 <meta charset="utf-8">
 <title>Tidy Watch Later</title>
 <link rel="stylesheet" href="lib/pico.min.css">
@@ -55,7 +56,7 @@
 </section>
 
 <section id="tab-tag" hidden>
-  <p class="desc">Your model tags each video from its title and channel. Tags show as labels on the page, with a filter bar at the top right. Already-tagged videos are skipped unless you tick re-tag.</p>
+  <p class="desc">Your model tags each video from its title and channel. Tags show as labels on the page, with a tag filter under Play all and Shuffle. Already-tagged videos are skipped unless you tick re-tag.</p>
   <label for="tagInput">Tags</label>
   <div class="chips" id="chips"></div>
   <input type="text" id="tagInput" placeholder="Type a tag, press Enter" autocomplete="off">
@@ -65,7 +66,7 @@
     <input type="number" id="tagWithin" min="0" max="100" step="5" value="40"></label>
   <label class="check">
     <input type="checkbox" id="tagRegen"> Re-tag videos that already have a tag</label>
-  <details id="tagPromptBox" style="margin-top: 1rem; border: 1px solid var(--pico-secondary); padding: 0.5rem; border-radius: 0.25rem;">
+  <details id="tagPromptBox">
     <summary>Question template</summary>
     <small>Customize the prompt sent to your model. Use <code>{title}</code> and <code>{channel}</code> to insert the video's title and channel name.</small>
     <textarea id="tagPrompt" rows="3" maxlength="500" aria-label="Question template"></textarea>

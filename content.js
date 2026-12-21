@@ -37,11 +37,10 @@ const onWL = () => location.pathname === "/playlist" && /[?&]list=WL\b/.test(loc
   });
 
   function render() {
-    document.getElementById("wlm-bar")?.remove();
     // Hidden non-matches shrink the page, so YouTube's infinite scroll keeps fetching pages to fill it.
     // While the AI filter is on and no scan is running, hide the "loading more" spinner to stop that.
     document.documentElement.classList.toggle("wlm-ai-idle", onWL() && aiOn && ai.state !== "running");
-    if (!onWL()) return;
+    if (!onWL()) return document.getElementById("wlm-bar")?.remove();
     // A filter on a tag nobody carries anymore (tags cleared / last chip removed) would hide every video.
     if (filter && !Object.values(vidTags).some((v) => toArr(v).includes(filter))) filter = null;
     const items = [...document.querySelectorAll(ITEMS)];
@@ -82,22 +81,32 @@ const onWL = () => location.pathname === "/playlist" && /[?&]list=WL\b/.test(loc
       el.style.display = (filter && !tg.includes(filter)) || aiHidden ? "none" : "";
     }
     const anyTags = Object.values(vidTags).some((v) => toArr(v).length);
-    if (!anyTags && !aiOn) return;
-    const bar = document.createElement("div"); bar.id = "wlm-bar";
+    const old = document.getElementById("wlm-bar");
+    if (!anyTags && !aiOn) return old?.remove();
+    const actions = [...document.querySelectorAll("yt-page-header-renderer yt-flexible-actions-view-model, ytd-playlist-header-renderer .play-menu")]
+      .find((el) => el.offsetParent); // YouTube keeps hidden pages in the DOM
+    const sig = JSON.stringify([aiOn, aiQuery, keep.size, anyTags, tagList, filter, !!actions]);
+    if (old?.dataset.sig === sig && old.isConnected && (!actions || actions.nextElementSibling === old)) return;
+    old?.remove();
+    const bar = document.createElement("div"); bar.id = "wlm-bar"; bar.dataset.sig = sig;
     if (aiOn) {
-      const shown = keep.size;
       const b = document.createElement("button");
-      b.className = "ai"; b.textContent = `AI: \u201c${aiQuery.slice(0, 30)}${aiQuery.length > 30 ? "\u2026" : ""}\u201d \u00b7 ${shown} \u2715`;
+      b.className = "ai"; b.textContent = `AI: \u201c${aiQuery.slice(0, 30)}${aiQuery.length > 30 ? "\u2026" : ""}\u201d \u00b7 ${keep.size} \u2715`;
       b.title = "Show all videos again"; b.onclick = () => store.set({ aiOn: false });
       bar.appendChild(b);
     }
-    if (anyTags) for (const t of [null, ...tagList]) {
-      const b = document.createElement("button");
-      b.textContent = t ?? "All"; b.className = filter === t ? "on" : "";
-      b.onclick = () => { filter = t; render(); };
-      bar.appendChild(b);
+    if (anyTags) {
+      const sel = document.createElement("select");
+      sel.setAttribute("aria-label", "Filter by tag");
+      for (const t of [null, ...tagList]) {
+        const o = document.createElement("option");
+        o.value = t ?? ""; o.textContent = t ?? "All tags"; o.selected = filter === t;
+        sel.appendChild(o);
+      }
+      sel.onchange = () => { filter = sel.value || null; render(); };
+      bar.appendChild(sel);
     }
-    document.body.appendChild(bar);
+    if (actions) { bar.classList.add("inline"); actions.after(bar); } else document.body.appendChild(bar);
   }
   const schedule = () => { clearTimeout(timer); timer = setTimeout(render, 300); schedulePrune(); };
 
