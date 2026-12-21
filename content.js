@@ -145,22 +145,21 @@ const onWL = () => location.pathname === "/playlist" && /[?&]list=WL\b/.test(loc
     if (run.state === "running") return { error: "Tagging is already running." };
     if (ai.state === "running") return { error: "The AI filter is running. Wait for it or stop it first." };
     if (!onWL()) return { error: "Not on the Watch Later page." };
-    const { tagList: tags = [], tagLimit = 10, tagRegen = false } = await store.get(["tagList", "tagLimit", "tagRegen"]);
+    const { tagList: tags = [], tagRegen = false } = await store.get(["tagList", "tagRegen"]);
     if (!tags.length) return { error: "Enter at least one tag." };
     stopFlag = false;
     const unit = (await chrome.runtime.sendMessage({ type: "plan", tags }).catch(() => null))?.unit || 20; // calculated, not user-set
     const count = () => document.querySelectorAll(ITEMS).length;
-    setRun({ state: "running", tagged: 0, processed: 0, loaded: count(), limit: tagLimit, error: null });
+    setRun({ state: "running", tagged: 0, processed: 0, loaded: count(), error: null });
 
     (async () => {
       const attempted = new Set(); let tagged = 0, failed = 0, warn = "", idle = 0;
       const report = () => setRun({ tagged, failed, warn, processed: attempted.size, loaded: count() });
-      while (!stopFlag && !(tagLimit > 0 && attempted.size >= tagLimit)) {
+      while (!stopFlag) {
         if (!onWL()) return setRun({ state: "error", error: "You left the Watch Later page." });
         const { vidTags: cur = {} } = await store.get("vidTags");
-        const room = tagLimit > 0 ? Math.min(unit, tagLimit - attempted.size) : unit;
         const videos = [...document.querySelectorAll(ITEMS)].map(info).filter((v) => v.id && v.title);
-        const { todo, reachedTagged } = Tagging.nextToTag({ videos, tagged: cur, attempted, regen: tagRegen, room });
+        const { todo, reachedTagged } = Tagging.nextToTag({ videos, tagged: cur, attempted, regen: tagRegen, room: unit });
         if (todo.length) {
           idle = 0; todo.forEach((v) => attempted.add(v.id)); report();
           const r = await chrome.runtime.sendMessage({ type: "classify", items: todo, tags });
