@@ -33,13 +33,22 @@ async function renderHome() {
     ` · ${tagged} tagged video${tagged === 1 ? "" : "s"}`;
 }
 
+// ---- provider presets
+const showProvider = () => { q("provider").value = Tagging.providerFor(q("base").value); };
+q("base").addEventListener("input", showProvider);
+q("provider").addEventListener("change", () => {
+  const p = Tagging.PROVIDERS[q("provider").value];
+  if (p) { q("base").value = p.base; q("model").value = p.model; }
+});
+
 // ---- load saved values
 store.get(["tagList", "base", "model", "apiKey", "tagRegen", "rlimit", "tagWithin", "btlimit", "btSel", "vidTags", "aiQuery", "aiMin", "aiLimit", "syncOn", "syncError", "tagPrompt"]).then((s) => {
   q("tagPrompt").value = Tagging.validTemplate(s.tagPrompt) ? s.tagPrompt : Tagging.DEFAULT_TEMPLATE; hintPrompt();
   q("syncOn").checked = !!s.syncOn; renderSync(s.syncError);
   tags = s.tagList || []; renderChips();
-  q("base").value = s.base ?? "http://localhost:11434/v1/systemone";
-  q("model").value = s.model || ""; q("key").value = s.apiKey || "";
+  q("base").value = s.base ?? Tagging.PROVIDERS.ollama.base;
+  q("model").value = s.model ?? (s.base ? "" : Tagging.PROVIDERS.ollama.model);
+  showProvider(); q("key").value = s.apiKey || "";
   q("tagRegen").checked = !!s.tagRegen; q("btlimit").value = s.btlimit ?? 10; picked = new Set(s.btSel || []); vt = s.vidTags || {}; renderPick(); renderHome();
   q("aiQuery").value = s.aiQuery || ""; q("aiMin").value = Math.round((s.aiMin ?? 0.6) * 100); q("aiMinVal").textContent = q("aiMin").value; q("aiLimit").value = s.aiLimit ?? 10;
   q("tagWithin").value = s.tagWithin ?? 40; q("rlimit").value = s.rlimit ?? 10;

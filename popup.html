@@ -93,6 +93,12 @@
 
 <section id="tab-settings" hidden>
   <p class="desc">Connect a <a href="https://docs.ollama.com/api/systemone" target="_blank" rel="noopener noreferrer">Systemone</a> endpoint. Try the open model <a href="https://ollama.com/library/d3" target="_blank" rel="noopener noreferrer">d3</a> on Ollama, or a hosted JEV, OpenAI or Google Decision endpoint. Titles and channels are sent only to this endpoint; settings stay in this browser.</p>
+  <label for="provider">Provider</label>
+  <select id="provider">
+    <option value="ollama">Ollama (local)</option>
+    <option value="jev">JEV (TypeSafe)</option>
+    <option value="custom">Custom</option>
+  </select>
   <label for="base">Endpoint URL <small>full URL, including the path</small></label>
   <input type="text" id="base" placeholder="http://localhost:11434/v1/systemone">
   <label for="model">Model</label>
