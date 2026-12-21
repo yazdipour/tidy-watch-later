@@ -339,3 +339,40 @@ test("tagVideos passes the template through to the endpoint", async () => {
   assert.equal(Object.keys(out.tagged).length, 2);
   assert.ok(s.requests[0].questions[0].instructions.endsWith("-> which tag?"));
 });
+
+// ---------- which videos to tag next ----------
+const list = (...ids) => ids.map((id) => ({ id, title: id }));
+const pick = (args) => T.nextToTag({ tagged: {}, attempted: new Set(), regen: false, room: 10, ...args });
+
+test("stops at the first video that already has a tag", () => {
+  const r = pick({ videos: list("a", "b", "c"), tagged: { b: ["music"] } });
+  assert.deepEqual(r, { todo: list("a"), reachedTagged: true });
+});
+
+test("videos tagged during this run do not stop it", () => {
+  const r = pick({ videos: list("a", "b"), tagged: { a: ["music"] }, attempted: new Set(["a"]) });
+  assert.deepEqual(r, { todo: list("b"), reachedTagged: false });
+});
+
+test("a video with no tags is skipped without stopping", () => {
+  const r = pick({ videos: list("a", "b"), tagged: { a: [] } });
+  assert.deepEqual(r, { todo: list("b"), reachedTagged: false });
+});
+
+test("re-tag goes through tagged videos, up to the room left", () => {
+  const r = pick({ videos: list("a", "b", "c"), tagged: { a: ["music"], b: [] }, regen: true, room: 2 });
+  assert.deepEqual(r, { todo: list("a", "b"), reachedTagged: false });
+});
+
+// ---------- provider presets ----------
+test("presets carry the endpoint and model of each provider", () => {
+  assert.deepEqual(T.PROVIDERS.ollama, { base: "http://localhost:11434/v1/systemone", model: "d3:2b" });
+  assert.deepEqual(T.PROVIDERS.jev, { base: "https://api.typesafe.ai/v1/systemone", model: "jev-latest" });
+});
+
+test("a saved URL maps back to its provider, anything else is custom", () => {
+  assert.equal(T.providerFor("http://localhost:11434/v1/systemone/"), "ollama");
+  assert.equal(T.providerFor(" https://api.typesafe.ai/v1/systemone "), "jev");
+  assert.equal(T.providerFor("http://192.168.1.5:11434/v1/systemone"), "custom");
+  assert.equal(T.providerFor(""), "custom");
+});

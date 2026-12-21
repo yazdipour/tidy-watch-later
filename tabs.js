@@ -33,14 +33,22 @@ async function renderHome() {
     ` · ${tagged} tagged video${tagged === 1 ? "" : "s"}`;
 }
 
+// ---- provider presets
+const showProvider = () => { q("provider").value = Tagging.providerFor(q("base").value); };
+q("base").addEventListener("input", showProvider);
+q("provider").addEventListener("change", () => {
+  const p = Tagging.PROVIDERS[q("provider").value];
+  if (p) { q("base").value = p.base; q("model").value = p.model; }
+});
+
 // ---- load saved values
-store.get(["tagList", "base", "model", "apiKey", "tagLimit", "tagRegen", "rlimit", "tagWithin", "btlimit", "btSel", "vidTags", "aiQuery", "aiMin", "aiLimit", "syncOn", "syncError", "tagPrompt"]).then((s) => {
+store.get(["tagList", "base", "model", "apiKey", "tagRegen", "rlimit", "tagWithin", "btlimit", "btSel", "vidTags", "aiQuery", "aiMin", "aiLimit", "syncOn", "syncError", "tagPrompt"]).then((s) => {
   q("tagPrompt").value = Tagging.validTemplate(s.tagPrompt) ? s.tagPrompt : Tagging.DEFAULT_TEMPLATE; hintPrompt();
   q("syncOn").checked = !!s.syncOn; renderSync(s.syncError);
   tags = s.tagList || []; renderChips();
-  q("base").value = s.base ?? "http://localhost:11434/v1/systemone";
-  q("model").value = s.model || ""; q("key").value = s.apiKey || "";
-  q("tagLimit").value = s.tagLimit ?? 10;
+  q("base").value = s.base ?? Tagging.PROVIDERS.ollama.base;
+  q("model").value = s.model ?? (s.base ? "" : Tagging.PROVIDERS.ollama.model);
+  showProvider(); q("key").value = s.apiKey || "";
   q("tagRegen").checked = !!s.tagRegen; q("btlimit").value = s.btlimit ?? 10; picked = new Set(s.btSel || []); vt = s.vidTags || {}; renderPick(); renderHome();
   q("aiQuery").value = s.aiQuery || ""; q("aiMin").value = Math.round((s.aiMin ?? 0.6) * 100); q("aiMinVal").textContent = q("aiMin").value; q("aiLimit").value = s.aiLimit ?? 10;
   q("tagWithin").value = s.tagWithin ?? 40; q("rlimit").value = s.rlimit ?? 10;
@@ -50,7 +58,7 @@ store.get(["tagList", "base", "model", "apiKey", "tagLimit", "tagRegen", "rlimit
 const num = (id, key, min) => q(id).addEventListener("change", () => {
   q(id).value = Math.max(min, Math.floor(+q(id).value || min)); store.set({ [key]: +q(id).value });
 });
-num("tagLimit", "tagLimit", 0); num("aiLimit", "aiLimit", 0); num("rlimit", "rlimit", 0); num("btlimit", "btlimit", 0);
+num("aiLimit", "aiLimit", 0); num("rlimit", "rlimit", 0); num("btlimit", "btlimit", 0);
 q("tagWithin").addEventListener("change", () => {
   q("tagWithin").value = Math.min(100, Math.max(0, Math.round(+q("tagWithin").value || 0))); store.set({ tagWithin: +q("tagWithin").value });
 });
@@ -153,7 +161,6 @@ function renderTag(r) {
   q("tagGo").hidden = running; q("tagStop").hidden = !running; q("tagBar").hidden = !running;
   q("tagErr").hidden = r.state !== "error";
   if (running) {
-    if (r.limit > 0) { q("tagBar").max = r.limit; q("tagBar").value = r.processed; } else q("tagBar").removeAttribute("value");
     q("tagStatus").textContent = `Tagging… ${r.tagged} tagged · ${r.loaded} videos loaded`;
   } else if (r.state === "error") {
     q("tagStatus").textContent = `Failed after tagging ${r.tagged ?? 0} videos:`; q("tagErr").textContent = r.error;
@@ -173,7 +180,7 @@ q("tagGo").addEventListener("click", async () => {
   try {
     const r = await toContent({ type: "tagRun" });
     if (r.error) q("tagStatus").textContent = r.error;
-    else renderTag({ state: "running", tagged: 0, processed: 0, loaded: 0, limit: +q("tagLimit").value });
+    else renderTag({ state: "running", tagged: 0, processed: 0, loaded: 0 });
   } catch (e) { q("tagStatus").textContent = e.message; }
 });
 q("tagStop").addEventListener("click", () => toContent({ type: "tagStop" }).catch(() => {}));

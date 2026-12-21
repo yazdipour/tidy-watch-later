@@ -78,3 +78,67 @@ button.mini { width: auto; margin: 0 0 0 .3rem; padding: .05rem .5rem; font-size
 .status.ok { color: #1a7f37; font-weight: 600; }
 .status.bad { color: #CD201F; font-weight: 600; }
 @media (prefers-color-scheme: dark) { .status.ok { color: #4ac26b; } .status.bad { color: #F26B6A; } }
+
+/* ---- Glass theme: red on black */
+:root:not([data-x]):not([data-y]) {
+  color-scheme: dark;
+  --pico-border-radius: .75rem;
+  --pico-font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --pico-background-color: #070505;
+  --pico-color: #f3eded;
+  --pico-muted-color: #b3a5a5;
+  --pico-muted-border-color: rgba(255, 255, 255, .1);
+  --pico-primary: #ff5c5b;
+  --pico-primary-hover: #ff8584;
+  --pico-primary-focus: rgba(255, 59, 58, .28);
+  --pico-secondary: #d9cccc;
+  --pico-secondary-hover: #fff;
+  --pico-secondary-background: rgba(255, 255, 255, .1);
+  --pico-secondary-border: rgba(255, 255, 255, .16);
+  --pico-secondary-hover-background: rgba(255, 255, 255, .16);
+  --pico-secondary-hover-border: rgba(255, 255, 255, .28);
+  --pico-secondary-focus: rgba(255, 255, 255, .2);
+  --pico-form-element-background-color: rgba(0, 0, 0, .35);
+  --pico-form-element-active-background-color: rgba(0, 0, 0, .5);
+  --pico-form-element-border-color: rgba(255, 255, 255, .14);
+  --pico-range-border-color: rgba(255, 255, 255, .14);
+  --pico-range-active-border-color: rgba(255, 255, 255, .2);
+  --pico-range-thumb-color: #CD201F;
+  --pico-range-thumb-active-color: #ff5c5b;
+  --pico-progress-background-color: rgba(255, 255, 255, .1);
+  --pico-code-background-color: rgba(255, 255, 255, .07);
+}
+html { min-height: 100%; background:
+  radial-gradient(320px 260px at 0% 0%, rgba(205, 32, 31, .55), transparent 70%),
+  radial-gradient(360px 320px at 100% 55%, rgba(150, 12, 12, .45), transparent 70%),
+  radial-gradient(300px 240px at 10% 100%, rgba(205, 32, 31, .3), transparent 70%),
+  #070505;
+  background-attachment: fixed; }
+body { min-height: 480px; background: transparent; }
+.tabs, .card, .about, .info, details, .warn { background: rgba(255, 255, 255, .06);
+  backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, .12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 6px 20px rgba(0, 0, 0, .35); }
+.tabs { position: sticky; top: .5rem; z-index: 1; gap: .15rem; margin: .5rem .5rem 0; padding: .25rem; border-radius: 999px; }
+.tabs button { border: 0; border-radius: 999px; padding: .45rem .5rem; font-weight: 500; box-shadow: none; }
+.tabs button:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.tabs button[aria-selected=true] { background: rgba(205, 32, 31, .85); color: #fff; }
+.tabs button:focus-visible { outline: 2px solid #ff5c5b; outline-offset: 1px; }
+main { padding: 1.1rem; }
+.home-title { font-size: 1.3rem; font-weight: 700; letter-spacing: -.01em; }
+.card { padding: .75rem .95rem; border-radius: .9rem; transition: background .15s, border-color .15s; }
+.card:hover, .card:focus-visible { background: rgba(205, 32, 31, .22); border-color: rgba(255, 92, 91, .55); }
+.card b { color: var(--pico-color); }
+.about, .info, .warn { border-radius: .9rem; }
+.warn { background: rgba(230, 161, 0, .14); }
+.info, .warn { border-left-width: 4px; }
+.info { border-left-color: #CD201F; }
+.warn { border-left-color: #e6a100; }
+section > button { border-radius: 999px; font-weight: 600; }
+input:not([type=checkbox], [type=range]), textarea { border-radius: .75rem; }
+.chip, .pick { border-radius: 999px; }
+.status.ok { color: #4ac26b; }
+.status.bad { color: #ff5c5b; }
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+details { padding: .55rem .75rem; border-radius: .75rem; }
+details summary { margin: 0; }
+details[open] summary { margin-bottom: .5rem; }

@@ -37,11 +37,10 @@ const onWL = () => location.pathname === "/playlist" && /[?&]list=WL\b/.test(loc
   });
 
   function render() {
-    document.getElementById("wlm-bar")?.remove();
     // Hidden non-matches shrink the page, so YouTube's infinite scroll keeps fetching pages to fill it.
     // While the AI filter is on and no scan is running, hide the "loading more" spinner to stop that.
     document.documentElement.classList.toggle("wlm-ai-idle", onWL() && aiOn && ai.state !== "running");
-    if (!onWL()) return;
+    if (!onWL()) return document.getElementById("wlm-bar")?.remove();
     // A filter on a tag nobody carries anymore (tags cleared / last chip removed) would hide every video.
     if (filter && !Object.values(vidTags).some((v) => toArr(v).includes(filter))) filter = null;
     const items = [...document.querySelectorAll(ITEMS)];
@@ -82,22 +81,32 @@ const onWL = () => location.pathname === "/playlist" && /[?&]list=WL\b/.test(loc
       el.style.display = (filter && !tg.includes(filter)) || aiHidden ? "none" : "";
     }
     const anyTags = Object.values(vidTags).some((v) => toArr(v).length);
-    if (!anyTags && !aiOn) return;
-    const bar = document.createElement("div"); bar.id = "wlm-bar";
+    const old = document.getElementById("wlm-bar");
+    if (!anyTags && !aiOn) return old?.remove();
+    const actions = [...document.querySelectorAll("yt-page-header-renderer yt-flexible-actions-view-model, ytd-playlist-header-renderer .play-menu")]
+      .find((el) => el.offsetParent); // YouTube keeps hidden pages in the DOM
+    const sig = JSON.stringify([aiOn, aiQuery, keep.size, anyTags, tagList, filter, !!actions]);
+    if (old?.dataset.sig === sig && old.isConnected && (!actions || actions.nextElementSibling === old)) return;
+    old?.remove();
+    const bar = document.createElement("div"); bar.id = "wlm-bar"; bar.dataset.sig = sig;
     if (aiOn) {
-      const shown = keep.size;
       const b = document.createElement("button");
-      b.className = "ai"; b.textContent = `AI: \u201c${aiQuery.slice(0, 30)}${aiQuery.length > 30 ? "\u2026" : ""}\u201d \u00b7 ${shown} \u2715`;
+      b.className = "ai"; b.textContent = `AI: \u201c${aiQuery.slice(0, 30)}${aiQuery.length > 30 ? "\u2026" : ""}\u201d \u00b7 ${keep.size} \u2715`;
       b.title = "Show all videos again"; b.onclick = () => store.set({ aiOn: false });
       bar.appendChild(b);
     }
-    if (anyTags) for (const t of [null, ...tagList]) {
-      const b = document.createElement("button");
-      b.textContent = t ?? "All"; b.className = filter === t ? "on" : "";
-      b.onclick = () => { filter = t; render(); };
-      bar.appendChild(b);
+    if (anyTags) {
+      const sel = document.createElement("select");
+      sel.setAttribute("aria-label", "Filter by tag");
+      for (const t of [null, ...tagList]) {
+        const o = document.createElement("option");
+        o.value = t ?? ""; o.textContent = t ?? "All tags"; o.selected = filter === t;
+        sel.appendChild(o);
+      }
+      sel.onchange = () => { filter = sel.value || null; render(); };
+      bar.appendChild(sel);
     }
-    document.body.appendChild(bar);
+    if (actions) { bar.classList.add("inline"); actions.after(bar); } else document.body.appendChild(bar);
   }
   const schedule = () => { clearTimeout(timer); timer = setTimeout(render, 300); schedulePrune(); };
 
@@ -136,28 +145,28 @@ const onWL = () => location.pathname === "/playlist" && /[?&]list=WL\b/.test(loc
     if (run.state === "running") return { error: "Tagging is already running." };
     if (ai.state === "running") return { error: "The AI filter is running. Wait for it or stop it first." };
     if (!onWL()) return { error: "Not on the Watch Later page." };
-    const { tagList: tags = [], tagLimit = 10, tagRegen = false } = await store.get(["tagList", "tagLimit", "tagRegen"]);
+    const { tagList: tags = [], tagRegen = false } = await store.get(["tagList", "tagRegen"]);
     if (!tags.length) return { error: "Enter at least one tag." };
     stopFlag = false;
     const unit = (await chrome.runtime.sendMessage({ type: "plan", tags }).catch(() => null))?.unit || 20; // calculated, not user-set
     const count = () => document.querySelectorAll(ITEMS).length;
-    setRun({ state: "running", tagged: 0, processed: 0, loaded: count(), limit: tagLimit, error: null });
+    setRun({ state: "running", tagged: 0, processed: 0, loaded: count(), error: null });
 
     (async () => {
       const attempted = new Set(); let tagged = 0, failed = 0, warn = "", idle = 0;
       const report = () => setRun({ tagged, failed, warn, processed: attempted.size, loaded: count() });
-      while (!stopFlag && !(tagLimit > 0 && attempted.size >= tagLimit)) {
+      while (!stopFlag) {
         if (!onWL()) return setRun({ state: "error", error: "You left the Watch Later page." });
         const { vidTags: cur = {} } = await store.get("vidTags");
-        const room = tagLimit > 0 ? Math.min(unit, tagLimit - attempted.size) : unit;
-        const todo = [...document.querySelectorAll(ITEMS)].map(info)
-          .filter((v) => v.id && v.title && (tagRegen || !(v.id in cur)) && !attempted.has(v.id)).slice(0, room);
+        const videos = [...document.querySelectorAll(ITEMS)].map(info).filter((v) => v.id && v.title);
+        const { todo, reachedTagged } = Tagging.nextToTag({ videos, tagged: cur, attempted, regen: tagRegen, room: unit });
         if (todo.length) {
           idle = 0; todo.forEach((v) => attempted.add(v.id)); report();
           const r = await chrome.runtime.sendMessage({ type: "classify", items: todo, tags });
           if (r?.error) return setRun({ state: "error", error: r.error, tagged });
           tagged += r.n; failed += r.failed || 0; warn = r.warn || warn; report(); continue;
         }
+        if (reachedTagged) break;
         const before = count();
         window.scrollTo(0, document.documentElement.scrollHeight);
         await sleep(1200);

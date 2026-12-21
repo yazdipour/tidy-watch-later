@@ -196,7 +196,30 @@
     return { scores, failedIds, errors: run.errors, fatal: run.fatal, calls: run.calls, cap: run.cap, capChanged: run.capChanged };
   }
 
-  const api = { validTemplate, DEFAULT_TEMPLATE, DEFAULT_CAP, nameFor, parseName, makePairs, planBatches, parseLimit, nextCap, isTransient, buildBatch, runBatches, workUnit, rankVideo, tagVideos, buildFilterBatch, scoreVideos };
+  function nextToTag({ videos, tagged, attempted, regen, room }) {
+    const todo = [];
+    for (const v of videos) {
+      if (todo.length >= room) break;
+      if (attempted.has(v.id)) continue;
+      if (!regen && v.id in tagged) {
+        if (tagged[v.id].length) return { todo, reachedTagged: true };
+        continue;
+      }
+      todo.push(v);
+    }
+    return { todo, reachedTagged: false };
+  }
+
+  const PROVIDERS = {
+    ollama: { base: "http://localhost:11434/v1/systemone", model: "d3:2b" },
+    jev: { base: "https://api.typesafe.ai/v1/systemone", model: "jev-latest" },
+  };
+  const providerFor = (base) => {
+    const url = String(base).trim().replace(/\/+$/, "");
+    return Object.keys(PROVIDERS).find((k) => PROVIDERS[k].base === url) || "custom";
+  };
+
+  const api = { PROVIDERS, providerFor, nextToTag, validTemplate, DEFAULT_TEMPLATE, DEFAULT_CAP, nameFor, parseName, makePairs, planBatches, parseLimit, nextCap, isTransient, buildBatch, runBatches, workUnit, rankVideo, tagVideos, buildFilterBatch, scoreVideos };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Tagging = api;
 })(typeof self !== "undefined" ? self : globalThis);
