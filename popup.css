@@ -142,3 +142,4 @@ input:not([type=checkbox], [type=range]), textarea { border-radius: .75rem; }
 details { padding: .55rem .75rem; border-radius: .75rem; }
 details summary { margin: 0; }
 details[open] summary { margin-bottom: .5rem; }
+#tab-settings .status:empty { min-height: 0; margin: 0; }

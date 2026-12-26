@@ -95,15 +95,16 @@
   <p class="desc">Connect a <a href="https://docs.ollama.com/api/systemone" target="_blank" rel="noopener noreferrer">Systemone</a> endpoint. Try the open model <a href="https://ollama.com/library/d3" target="_blank" rel="noopener noreferrer">d3</a> on Ollama, or a hosted JEV, OpenAI or Google Decision endpoint. Titles and channels are sent only to this endpoint; settings stay in this browser.</p>
   <label for="provider">Provider</label>
   <select id="provider">
+    <option value="openrouter">OpenRouter</option>
     <option value="ollama">Ollama (local)</option>
     <option value="jev">JEV (TypeSafe)</option>
     <option value="custom">Custom</option>
   </select>
   <label for="base">Endpoint URL <small>full URL, including the path</small></label>
-  <input type="text" id="base" placeholder="http://localhost:11434/v1/systemone">
+  <input type="text" id="base" placeholder="https://openrouter.ai/api/v1/decisions">
   <label for="model">Model</label>
-  <input type="text" id="model" placeholder="model name, e.g. d3:2b">
-  <label for="key">API key <small>optional for local</small></label>
+  <input type="text" id="model" placeholder="model name, e.g. perplexity/pplx-decider-flash-v1.3:free">
+  <label for="key">API key <small id="keyHint">optional for local</small><small id="orKeyHint" hidden>required · <a href="https://openrouter.ai/workspaces/default/keys" target="_blank" rel="noopener noreferrer">Create an API token</a></small></label>
   <input type="password" id="key" placeholder="sk-…" autocomplete="off">
   <button id="testConn" class="outline">Test connection</button>
   <p class="status" id="testStatus" aria-live="polite"></p>
