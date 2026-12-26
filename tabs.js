@@ -25,20 +25,28 @@ async function checkPage() {
 q("openWL").addEventListener("click", () => chrome.tabs.create({ url: WL_URL }));
 checkPage();
 
+const DEF_PROVIDER = Tagging.PROVIDERS[Tagging.DEFAULT_PROVIDER];
 // ---- home: connection + tagged-video summary
 async function renderHome() {
   const { base, model } = await store.get(["base", "model"]);
   const tagged = Object.values(vt).filter((v) => toArr(v).length).length;
-  q("homeStatus").textContent = (model ? `Endpoint: ${base || "http://localhost:11434/v1/systemone"} · ${model}` : "No model set yet. Open Settings (gear icon).") +
+  q("homeStatus").textContent = (model ? `Endpoint: ${base || DEF_PROVIDER.base} · ${model}` : "No model set yet. Open Settings (gear icon).") +
     ` · ${tagged} tagged video${tagged === 1 ? "" : "s"}`;
 }
 
 // ---- provider presets
-const showProvider = () => { q("provider").value = Tagging.providerFor(q("base").value); };
+const showProvider = () => {
+  const name = Tagging.providerFor(q("base").value);
+  q("provider").value = name;
+  const isOR = name === "openrouter";
+  q("keyHint").hidden = isOR;
+  q("orKeyHint").hidden = !isOR;
+};
 q("base").addEventListener("input", showProvider);
 q("provider").addEventListener("change", () => {
   const p = Tagging.PROVIDERS[q("provider").value];
   if (p) { q("base").value = p.base; q("model").value = p.model; }
+  showProvider();
 });
 
 // ---- load saved values
@@ -46,8 +54,8 @@ store.get(["tagList", "base", "model", "apiKey", "tagRegen", "rlimit", "tagWithi
   q("tagPrompt").value = Tagging.validTemplate(s.tagPrompt) ? s.tagPrompt : Tagging.DEFAULT_TEMPLATE; hintPrompt();
   q("syncOn").checked = !!s.syncOn; renderSync(s.syncError);
   tags = s.tagList || []; renderChips();
-  q("base").value = s.base ?? Tagging.PROVIDERS.ollama.base;
-  q("model").value = s.model ?? (s.base ? "" : Tagging.PROVIDERS.ollama.model);
+  q("base").value = s.base ?? DEF_PROVIDER.base;
+  q("model").value = s.model ?? (s.base ? "" : DEF_PROVIDER.model);
   showProvider(); q("key").value = s.apiKey || "";
   q("tagRegen").checked = !!s.tagRegen; q("btlimit").value = s.btlimit ?? 10; picked = new Set(s.btSel || []); vt = s.vidTags || {}; renderPick(); renderHome();
   q("aiQuery").value = s.aiQuery || ""; q("aiMin").value = Math.round((s.aiMin ?? 0.6) * 100); q("aiMinVal").textContent = q("aiMin").value; q("aiLimit").value = s.aiLimit ?? 10;

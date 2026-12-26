@@ -211,15 +211,17 @@
   }
 
   const PROVIDERS = {
+    openrouter: { base: "https://openrouter.ai/api/v1/decisions", model: "perplexity/pplx-decider-flash-v1.3:free" },
     ollama: { base: "http://localhost:11434/v1/systemone", model: "d3:2b" },
     jev: { base: "https://api.typesafe.ai/v1/systemone", model: "jev-latest" },
   };
+  const DEFAULT_PROVIDER = "openrouter";
   const providerFor = (base) => {
     const url = String(base).trim().replace(/\/+$/, "");
     return Object.keys(PROVIDERS).find((k) => PROVIDERS[k].base === url) || "custom";
   };
 
-  const api = { PROVIDERS, providerFor, nextToTag, validTemplate, DEFAULT_TEMPLATE, DEFAULT_CAP, nameFor, parseName, makePairs, planBatches, parseLimit, nextCap, isTransient, buildBatch, runBatches, workUnit, rankVideo, tagVideos, buildFilterBatch, scoreVideos };
+  const api = { PROVIDERS, DEFAULT_PROVIDER, providerFor, nextToTag, validTemplate, DEFAULT_TEMPLATE, DEFAULT_CAP, nameFor, parseName, makePairs, planBatches, parseLimit, nextCap, isTransient, buildBatch, runBatches, workUnit, rankVideo, tagVideos, buildFilterBatch, scoreVideos };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Tagging = api;
 })(typeof self !== "undefined" ? self : globalThis);

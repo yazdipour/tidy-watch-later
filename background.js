@@ -6,7 +6,7 @@ TidySync.createSync({
   onChanged: (fn) => chrome.storage.onChanged.addListener(fn),
 }).start();
 
-const DEF = { base: "http://localhost:11434/v1/systemone", model: "", apiKey: "", tagWithin: 40 };
+const DEF = { base: Tagging.PROVIDERS[Tagging.DEFAULT_PROVIDER].base, model: "", apiKey: "", tagWithin: 40 };
 
 async function post(url, apiKey, body) {
   let res;

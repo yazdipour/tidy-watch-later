@@ -366,11 +366,14 @@ test("re-tag goes through tagged videos, up to the room left", () => {
 
 // ---------- provider presets ----------
 test("presets carry the endpoint and model of each provider", () => {
+  assert.equal(T.DEFAULT_PROVIDER, "openrouter");
+  assert.deepEqual(T.PROVIDERS.openrouter, { base: "https://openrouter.ai/api/v1/decisions", model: "perplexity/pplx-decider-flash-v1.3:free" });
   assert.deepEqual(T.PROVIDERS.ollama, { base: "http://localhost:11434/v1/systemone", model: "d3:2b" });
   assert.deepEqual(T.PROVIDERS.jev, { base: "https://api.typesafe.ai/v1/systemone", model: "jev-latest" });
 });
 
 test("a saved URL maps back to its provider, anything else is custom", () => {
+  assert.equal(T.providerFor("https://openrouter.ai/api/v1/decisions"), "openrouter");
   assert.equal(T.providerFor("http://localhost:11434/v1/systemone/"), "ollama");
   assert.equal(T.providerFor(" https://api.typesafe.ai/v1/systemone "), "jev");
   assert.equal(T.providerFor("http://192.168.1.5:11434/v1/systemone"), "custom");
